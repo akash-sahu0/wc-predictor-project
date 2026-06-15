@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pandas
+numpy
+scipy
+scikit-learn
+requests
+python-dotenv
+soccerdata
