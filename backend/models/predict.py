@@ -48,7 +48,7 @@ def get_lambdas(home_team: str, away_team: str, params: dict) -> tuple[float, fl
     return float(lam_home), float(lam_away)
 
 
-def predict(home_team: str, away_team: str, params=None) -> dict:
+def predict(home_team: str, away_team: str, params=None, adjustments=None) -> dict:
     """
     Full match prediction.
     Returns: home_win, draw, away_win (probabilities), top_scorelines, lambdas.
@@ -57,6 +57,9 @@ def predict(home_team: str, away_team: str, params=None) -> dict:
         params = load_params()
 
     lam_home, lam_away = get_lambdas(home_team, away_team, params)
+    if adjustments:
+        lam_home *= adjustments.get("home_multiplier", 1.0)
+        lam_away *= adjustments.get("away_multiplier", 1.0)
     result = predict_match(lam_home, lam_away)
     result["home_team"] = home_team
     result["away_team"] = away_team

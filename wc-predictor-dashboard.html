@@ -6,447 +6,299 @@
 <title>WC Predictor</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: #0a0a0f;
-    color: #fff;
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 40px 16px;
-  }
-
-  .header {
-    text-align: center;
-    margin-bottom: 48px;
-  }
-  .header h1 {
-    font-size: 2.2rem;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    color: #fff;
-  }
+  body { background: #0a0a0f; color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 40px 16px; }
+  .header { text-align: center; margin-bottom: 32px; }
+  .header h1 { font-size: 2.2rem; font-weight: 800; color: #fff; }
   .header h1 span { color: #22c55e; }
-  .header p {
-    color: #555;
-    margin-top: 6px;
-    font-size: 0.85rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-  }
+  .header p { color: #555; margin-top: 6px; font-size: 0.85rem; letter-spacing: 0.05em; text-transform: uppercase; }
+  .source-label { font-size: 0.75rem; color: #444; margin-top: 8px; }
 
-  .card {
-    background: #13131a;
-    border: 1px solid #1e1e2e;
-    border-radius: 20px;
-    padding: 32px;
-    width: 100%;
-    max-width: 560px;
-    margin-bottom: 20px;
-  }
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 28px; }
+  .tab { padding: 10px 24px; border-radius: 99px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: 1px solid #1e1e2e; background: #13131a; color: #555; transition: all 0.2s; }
+  .tab.active { background: #22c55e; color: #000; border-color: #22c55e; }
 
-  .team-row {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    margin-bottom: 24px;
-  }
+  .tab-content { display: none; width: 100%; max-width: 580px; }
+  .tab-content.active { display: block; }
 
-  .team-input-wrap {
-    flex: 1;
-    position: relative;
-  }
-
-  .team-input-wrap label {
-    display: block;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: #555;
-    margin-bottom: 8px;
-  }
-
-  .team-input-wrap select {
-    width: 100%;
-    background: #0a0a0f;
-    border: 1px solid #1e1e2e;
-    border-radius: 12px;
-    color: #fff;
-    padding: 12px 16px;
-    font-size: 1rem;
-    font-weight: 600;
-    appearance: none;
-    cursor: pointer;
-    outline: none;
-    transition: border-color 0.2s;
-  }
+  /* Cards */
+  .card { background: #13131a; border: 1px solid #1e1e2e; border-radius: 20px; padding: 28px; margin-bottom: 16px; }
+  .team-row { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
+  .team-input-wrap { flex: 1; }
+  .team-input-wrap label { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: #555; margin-bottom: 8px; }
+  .team-input-wrap select { width: 100%; background: #0a0a0f; border: 1px solid #1e1e2e; border-radius: 12px; color: #fff; padding: 12px 16px; font-size: 0.95rem; font-weight: 600; appearance: none; cursor: pointer; outline: none; transition: border-color 0.2s; }
   .team-input-wrap select:focus { border-color: #22c55e; }
+  .vs-badge { background: #1e1e2e; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: #555; margin-top: 22px; flex-shrink: 0; }
+  .btn { width: 100%; background: #22c55e; color: #000; border: none; border-radius: 12px; padding: 14px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+  .btn:hover { background: #16a34a; }
+  .btn:disabled { background: #1e1e2e; color: #555; cursor: not-allowed; }
+  .btn-outline { background: transparent; color: #22c55e; border: 1px solid #22c55e; border-radius: 12px; padding: 10px 20px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-outline:hover { background: #22c55e; color: #000; }
 
-  .vs-badge {
-    background: #1e1e2e;
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.7rem;
-    font-weight: 700;
-    color: #555;
-    margin-top: 22px;
-    flex-shrink: 0;
-  }
-
-  .predict-btn {
-    width: 100%;
-    background: #22c55e;
-    color: #000;
-    border: none;
-    border-radius: 12px;
-    padding: 14px;
-    font-size: 1rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-    letter-spacing: 0.02em;
-  }
-  .predict-btn:hover { background: #16a34a; }
-  .predict-btn:active { transform: scale(0.98); }
-  .predict-btn:disabled { background: #1e1e2e; color: #555; cursor: not-allowed; }
-
-  /* Results */
-  .result-card {
-    background: #13131a;
-    border: 1px solid #1e1e2e;
-    border-radius: 20px;
-    padding: 32px;
-    width: 100%;
-    max-width: 560px;
-    display: none;
-  }
+  /* Result card */
+  .result-card { background: #13131a; border: 1px solid #1e1e2e; border-radius: 20px; padding: 28px; display: none; margin-bottom: 16px; }
   .result-card.visible { display: block; }
   .result-card.upset { border-color: #f97316; }
-
-  .result-teams {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 28px;
-  }
-  .result-team {
-    text-align: center;
-    flex: 1;
-  }
+  .result-teams { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .result-team { text-align: center; flex: 1; }
   .result-team .flag { font-size: 2rem; display: block; margin-bottom: 6px; }
   .result-team .name { font-size: 1.1rem; font-weight: 700; }
   .result-team .rank { font-size: 0.75rem; color: #555; margin-top: 2px; }
-  .result-vs { color: #333; font-weight: 700; font-size: 0.9rem; }
-
-  .upset-badge {
-    display: none;
-    background: rgba(249,115,22,0.1);
-    border: 1px solid rgba(249,115,22,0.3);
-    color: #f97316;
-    border-radius: 20px;
-    padding: 6px 14px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-align: center;
-    margin-bottom: 20px;
-  }
+  .result-vs { color: #333; font-weight: 700; }
+  .upset-badge { display: none; background: rgba(249,115,22,0.1); border: 1px solid rgba(249,115,22,0.3); color: #f97316; border-radius: 20px; padding: 6px 14px; font-size: 0.8rem; font-weight: 600; text-align: center; margin-bottom: 16px; }
   .upset-badge.visible { display: block; }
-
-  .prob-section { margin-bottom: 20px; }
-  .prob-row {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 8px;
-  }
+  .winner-line { text-align: center; margin-bottom: 16px; font-size: 0.85rem; color: #555; }
+  .winner-line b { color: #22c55e; }
+  .prob-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
   .prob-label { font-size: 0.8rem; color: #777; }
   .prob-value { font-size: 0.8rem; font-weight: 700; }
   .prob-value.home { color: #22c55e; }
   .prob-value.draw { color: #888; }
   .prob-value.away { color: #ef4444; }
-
-  .bar-wrap {
-    height: 8px;
-    background: #0a0a0f;
-    border-radius: 99px;
-    overflow: hidden;
-    display: flex;
-    margin-bottom: 6px;
-  }
+  .bar-wrap { height: 8px; background: #0a0a0f; border-radius: 99px; overflow: hidden; display: flex; margin: 12px 0 6px; }
   .bar-home { background: #22c55e; height: 100%; transition: width 0.8s cubic-bezier(.4,0,.2,1); }
   .bar-draw { background: #374151; height: 100%; transition: width 0.8s cubic-bezier(.4,0,.2,1); }
   .bar-away { background: #ef4444; height: 100%; transition: width 0.8s cubic-bezier(.4,0,.2,1); }
+  .bar-labels { display: flex; justify-content: space-between; font-size: 0.7rem; color: #444; margin-bottom: 16px; }
+  .divider { height: 1px; background: #1e1e2e; margin: 16px 0; }
+  .meta-row { display: flex; justify-content: space-between; font-size: 0.8rem; color: #555; }
+  .meta-row b { color: #888; }
 
-  .bar-labels {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.7rem;
-    color: #444;
-    margin-bottom: 20px;
-  }
+  /* EV Tab */
+  .ev-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .ev-header h2 { font-size: 1.1rem; font-weight: 700; }
+  .ev-match { background: #13131a; border: 1px solid #1e1e2e; border-radius: 16px; padding: 20px; margin-bottom: 12px; }
+  .ev-match-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; color: #ccc; }
+  .ev-match-time { font-size: 0.7rem; color: #555; margin-bottom: 12px; }
+  .ev-bet { display: flex; justify-content: space-between; align-items: center; background: #0a0a0f; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; border-left: 3px solid #22c55e; }
+  .ev-bet-left .outcome { font-size: 0.85rem; font-weight: 600; }
+  .ev-bet-left .probs { font-size: 0.72rem; color: #555; margin-top: 2px; }
+  .ev-bet-right { text-align: right; }
+  .ev-value { font-size: 1rem; font-weight: 800; color: #22c55e; }
+  .ev-kelly { font-size: 0.72rem; color: #555; margin-top: 2px; }
+  .ev-odds { font-size: 0.8rem; color: #888; }
+  .ev-empty { text-align: center; color: #444; padding: 40px; font-size: 0.9rem; }
+  .loading-text { text-align: center; color: #555; padding: 20px; }
 
-  .divider { height: 1px; background: #1e1e2e; margin: 20px 0; }
-
-  .meta-row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.8rem;
-    color: #555;
-  }
-  .meta-row span b { color: #888; }
-
-  .winner-line {
-    text-align: center;
-    margin-bottom: 20px;
-    font-size: 0.85rem;
-    color: #555;
-  }
-  .winner-line b { color: #22c55e; font-size: 1rem; }
-
-  .loading { text-align: center; color: #555; padding: 20px; display: none; }
-  .loading.visible { display: block; }
+  .injury-note { font-size: 0.75rem; color: #f97316; background: rgba(249,115,22,0.08); border-radius: 8px; padding: 4px 10px; margin-bottom: 4px; }
 </style>
 </head>
 <body>
 
 <div class="header">
   <h1>⚽ WC <span>Predictor</span></h1>
-  <p>Poisson Model · Win/Draw/Loss · Upset Detection</p>
+  <p>Poisson Model · 48 Teams · EV Betting Edge</p>
+  <div class="source-label" id="sourceLabel"></div>
 </div>
 
-<div class="card">
-  <div class="team-row">
-    <div class="team-input-wrap">
-      <label>Home Team</label>
-      <select id="homeTeam">
-        <option value="">Select team...</option>
-      </select>
-    </div>
-    <div class="vs-badge">VS</div>
-    <div class="team-input-wrap">
-      <label>Away Team</label>
-      <select id="awayTeam">
-        <option value="">Select team...</option>
-      </select>
-    </div>
-  </div>
-  <button class="predict-btn" id="predictBtn" onclick="runPrediction()">Predict Match</button>
+<!-- Tabs -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('predict')">🔮 Predict</div>
+  <div class="tab" onclick="switchTab('ev')">💰 EV Finder</div>
 </div>
 
-<div class="loading" id="loading">⚽ Calculating probabilities...</div>
-
-<div class="result-card" id="resultCard">
-  <div class="result-teams">
-    <div class="result-team">
-      <span class="flag" id="homeFlag"></span>
-      <div class="name" id="homeName"></div>
-      <div class="rank" id="homeRankLabel"></div>
+<!-- Predict Tab -->
+<div class="tab-content active" id="tab-predict">
+  <div class="card">
+    <div class="team-row">
+      <div class="team-input-wrap">
+        <label>Home Team</label>
+        <select id="homeTeam"></select>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="team-input-wrap">
+        <label>Away Team</label>
+        <select id="awayTeam"></select>
+      </div>
     </div>
-    <div class="result-vs">VS</div>
-    <div class="result-team">
-      <span class="flag" id="awayFlag"></span>
-      <div class="name" id="awayName"></div>
-      <div class="rank" id="awayRankLabel"></div>
-    </div>
+    <button class="btn" id="predictBtn" onclick="runPrediction()">Predict Match</button>
   </div>
 
-  <div class="upset-badge" id="upsetBadge">🔥 Upset Alert — model sees upset potential</div>
-
-  <div class="winner-line" id="winnerLine"></div>
-
-  <div class="prob-section">
-    <div class="prob-row">
-      <span class="prob-label" id="homeWinLabel"></span>
-      <span class="prob-value home" id="homeWinPct"></span>
+  <div class="result-card" id="resultCard">
+    <div class="result-teams">
+      <div class="result-team"><span class="flag" id="homeFlag"></span><div class="name" id="homeName"></div><div class="rank" id="homeRankLabel"></div></div>
+      <div class="result-vs">VS</div>
+      <div class="result-team"><span class="flag" id="awayFlag"></span><div class="name" id="awayName"></div><div class="rank" id="awayRankLabel"></div></div>
     </div>
-    <div class="prob-row">
-      <span class="prob-label">Draw</span>
-      <span class="prob-value draw" id="drawPct"></span>
-    </div>
-    <div class="prob-row">
-      <span class="prob-label" id="awayWinLabel"></span>
-      <span class="prob-value away" id="awayWinPct"></span>
-    </div>
+    <div class="upset-badge" id="upsetBadge">🔥 Upset Alert</div>
+    <div id="injuryNotes"></div>
+    <div class="winner-line" id="winnerLine"></div>
+    <div class="prob-row"><span class="prob-label" id="homeWinLabel"></span><span class="prob-value home" id="homeWinPct"></span></div>
+    <div class="prob-row"><span class="prob-label">Draw</span><span class="prob-value draw" id="drawPct"></span></div>
+    <div class="prob-row"><span class="prob-label" id="awayWinLabel"></span><span class="prob-value away" id="awayWinPct"></span></div>
+    <div class="bar-wrap"><div class="bar-home" id="barHome"></div><div class="bar-draw" id="barDraw"></div><div class="bar-away" id="barAway"></div></div>
+    <div class="bar-labels"><span id="barHomeLabel"></span><span>Draw</span><span id="barAwayLabel"></span></div>
+    <div class="divider"></div>
+    <div class="meta-row"><span>xG: <b id="xgHome"></b> — <b id="xgAway"></b></span><span>Most likely: <b id="topScore"></b></span></div>
   </div>
+</div>
 
-  <div class="bar-wrap">
-    <div class="bar-home" id="barHome"></div>
-    <div class="bar-draw" id="barDraw"></div>
-    <div class="bar-away" id="barAway"></div>
+<!-- EV Finder Tab -->
+<div class="tab-content" id="tab-ev">
+  <div class="ev-header">
+    <h2>💰 Positive EV Opportunities</h2>
+    <button class="btn-outline" onclick="loadEV()">Refresh</button>
   </div>
-  <div class="bar-labels">
-    <span id="barHomeLabel"></span>
-    <span>Draw</span>
-    <span id="barAwayLabel"></span>
-  </div>
-
-  <div class="divider"></div>
-
-  <div class="meta-row">
-    <span>xG: <b id="xgHome"></b> — <b id="xgAway"></b></span>
-    <span>Most likely: <b id="topScore"></b></span>
-  </div>
+  <div id="evContent"><div class="loading-text">Click Refresh to load live odds...</div></div>
 </div>
 
 <script>
 const TEAMS = {
-  "Argentina":   { rank: 1,  flag: "🇦🇷" },
-  "France":      { rank: 2,  flag: "🇫🇷" },
-  "England":     { rank: 4,  flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
-  "Brazil":      { rank: 5,  flag: "🇧🇷" },
-  "Portugal":    { rank: 6,  flag: "🇵🇹" },
-  "Spain":       { rank: 8,  flag: "🇪🇸" },
-  "Netherlands": { rank: 7,  flag: "🇳🇱" },
-  "Belgium":     { rank: 3,  flag: "🇧🇪" },
-  "Croatia":     { rank: 9,  flag: "🇭🇷" },
-  "Morocco":     { rank: 12, flag: "🇲🇦" },
-  "Italy":       { rank: 9,  flag: "🇮🇹" },
-  "Germany":     { rank: 15, flag: "🇩🇪" },
-  "Japan":       { rank: 20, flag: "🇯🇵" },
-  "USA":         { rank: 14, flag: "🇺🇸" },
-  "Mexico":      { rank: 15, flag: "🇲🇽" },
-  "Colombia":    { rank: 16, flag: "🇨🇴" },
-  "Uruguay":     { rank: 17, flag: "🇺🇾" },
-  "Denmark":     { rank: 21, flag: "🇩🇰" },
-  "Switzerland": { rank: 19, flag: "🇨🇭" },
-  "Australia":   { rank: 23, flag: "🇦🇺" },
-  "Senegal":     { rank: 18, flag: "🇸🇳" },
-  "South Korea": { rank: 22, flag: "🇰🇷" },
-  "Poland":      { rank: 24, flag: "🇵🇱" },
-  "Iran":        { rank: 25, flag: "🇮🇷" },
-  "Canada":      { rank: 26, flag: "🇨🇦" },
-  "Ecuador":     { rank: 27, flag: "🇪🇨" },
-  "Ghana":       { rank: 28, flag: "🇬🇭" },
-  "Serbia":      { rank: 29, flag: "🇷🇸" },
-  "Cameroon":    { rank: 30, flag: "🇨🇲" },
-  "Qatar":       { rank: 35, flag: "🇶🇦" },
-  "Tunisia":     { rank: 31, flag: "🇹🇳" },
-  "Saudi Arabia":{ rank: 56, flag: "🇸🇦" },
+  "Argentina":    { rank: 1,   flag: "🇦🇷" }, "France":       { rank: 2,   flag: "🇫🇷" },
+  "Belgium":      { rank: 3,   flag: "🇧🇪" }, "England":      { rank: 4,   flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿" },
+  "Brazil":       { rank: 5,   flag: "🇧🇷" }, "Portugal":     { rank: 6,   flag: "🇵🇹" },
+  "Netherlands":  { rank: 7,   flag: "🇳🇱" }, "Spain":        { rank: 8,   flag: "🇪🇸" },
+  "Croatia":      { rank: 9,   flag: "🇭🇷" }, "Italy":        { rank: 10,  flag: "🇮🇹" },
+  "Morocco":      { rank: 12,  flag: "🇲🇦" }, "USA":          { rank: 14,  flag: "🇺🇸" },
+  "Germany":      { rank: 15,  flag: "🇩🇪" }, "Mexico":       { rank: 15,  flag: "🇲🇽" },
+  "Colombia":     { rank: 16,  flag: "🇨🇴" }, "Uruguay":      { rank: 17,  flag: "🇺🇾" },
+  "Senegal":      { rank: 18,  flag: "🇸🇳" }, "Switzerland":  { rank: 19,  flag: "🇨🇭" },
+  "Japan":        { rank: 20,  flag: "🇯🇵" }, "Denmark":      { rank: 21,  flag: "🇩🇰" },
+  "South Korea":  { rank: 22,  flag: "🇰🇷" }, "Australia":    { rank: 23,  flag: "🇦🇺" },
+  "Poland":       { rank: 24,  flag: "🇵🇱" }, "Iran":         { rank: 25,  flag: "🇮🇷" },
+  "Canada":       { rank: 26,  flag: "🇨🇦" }, "Ecuador":      { rank: 27,  flag: "🇪🇨" },
+  "Ghana":        { rank: 28,  flag: "🇬🇭" }, "Serbia":       { rank: 29,  flag: "🇷🇸" },
+  "Cameroon":     { rank: 30,  flag: "🇨🇲" }, "Tunisia":      { rank: 31,  flag: "🇹🇳" },
+  "Qatar":        { rank: 35,  flag: "🇶🇦" }, "Saudi Arabia": { rank: 56,  flag: "🇸🇦" },
+  "Algeria":      { rank: 36,  flag: "🇩🇿" }, "Nigeria":      { rank: 37,  flag: "🇳🇬" },
+  "Egypt":        { rank: 38,  flag: "🇪🇬" }, "Ivory Coast":  { rank: 39,  flag: "🇨🇮" },
+  "Mali":         { rank: 40,  flag: "🇲🇱" }, "Congo DR":     { rank: 41,  flag: "🇨🇩" },
+  "South Africa": { rank: 42,  flag: "🇿🇦" }, "Zambia":       { rank: 72,  flag: "🇿🇲" },
+  "Costa Rica":   { rank: 43,  flag: "🇨🇷" }, "Panama":       { rank: 44,  flag: "🇵🇦" },
+  "Honduras":     { rank: 75,  flag: "🇭🇳" }, "Jamaica":      { rank: 55,  flag: "🇯🇲" },
+  "Venezuela":    { rank: 45,  flag: "🇻🇪" }, "Chile":        { rank: 46,  flag: "🇨🇱" },
+  "Paraguay":     { rank: 47,  flag: "🇵🇾" }, "Bolivia":      { rank: 80,  flag: "🇧🇴" },
+  "Peru":         { rank: 48,  flag: "🇵🇪" }, "New Zealand":  { rank: 95,  flag: "🇳🇿" },
+  "Uzbekistan":   { rank: 63,  flag: "🇺🇿" }, "Indonesia":    { rank: 120, flag: "🇮🇩" },
+  "Slovakia":     { rank: 49,  flag: "🇸🇰" }, "Austria":      { rank: 50,  flag: "🇦🇹" },
+  "Turkey":       { rank: 51,  flag: "🇹🇷" }, "Ukraine":      { rank: 52,  flag: "🇺🇦" },
+  "Greece":       { rank: 53,  flag: "🇬🇷" },
 };
 
-// Poisson PMF
-function poissonPMF(k, lambda) {
-  let logP = k * Math.log(lambda) - lambda;
-  for (let i = 1; i <= k; i++) logP -= Math.log(i);
-  return Math.exp(logP);
+// Poisson fallback
+function poissonPMF(k, l) { let p = k*Math.log(l)-l; for(let i=1;i<=k;i++) p-=Math.log(i); return Math.exp(p); }
+function predictPoisson(lh, la, max=10) {
+  let hw=0,d=0,aw=0,top=[];
+  for(let i=0;i<=max;i++) for(let j=0;j<=max;j++) { const p=poissonPMF(i,lh)*poissonPMF(j,la); if(i>j)hw+=p; else if(i===j)d+=p; else aw+=p; top.push({h:i,a:j,p}); }
+  const t=hw+d+aw; top.sort((a,b)=>b.p-a.p);
+  return {homeWin:hw/t,draw:d/t,awayWin:aw/t,topScore:top[0]};
 }
-
-// Build scoreline matrix and derive W/D/L
-function predictPoisson(lambdaHome, lambdaAway, maxGoals = 10) {
-  let homeWin = 0, draw = 0, awayWin = 0;
-  let topScorelines = [];
-
-  for (let i = 0; i <= maxGoals; i++) {
-    for (let j = 0; j <= maxGoals; j++) {
-      const p = poissonPMF(i, lambdaHome) * poissonPMF(j, lambdaAway);
-      if (i > j) homeWin += p;
-      else if (i === j) draw += p;
-      else awayWin += p;
-      topScorelines.push({ h: i, a: j, p });
-    }
-  }
-
-  const total = homeWin + draw + awayWin;
-  topScorelines.sort((a, b) => b.p - a.p);
-
-  return {
-    homeWin: homeWin / total,
-    draw: draw / total,
-    awayWin: awayWin / total,
-    topScore: topScorelines[0]
-  };
-}
-
-// Elo-style lambda estimation from rank
-function getLambdas(homeRank, awayRank) {
-  const BASE = 1.35;
-  const HOME_ADV = 0.15;
-  const rankFactor = (rank) => Math.exp(-rank / 120);
-  const homeStrength = rankFactor(homeRank) / rankFactor(15);
-  const awayStrength = rankFactor(awayRank) / rankFactor(15);
-  const lambdaHome = BASE * homeStrength * (1 / awayStrength) * (1 + HOME_ADV);
-  const lambdaAway = BASE * awayStrength * (1 / homeStrength);
-  return {
-    lambdaHome: Math.max(0.4, Math.min(3.5, lambdaHome)),
-    lambdaAway: Math.max(0.4, Math.min(3.5, lambdaAway))
-  };
+function getLambdas(hr,ar) {
+  const rf=r=>Math.exp(-r/120), hs=rf(hr)/rf(15), as=rf(ar)/rf(15);
+  return { lambdaHome:Math.max(0.4,Math.min(3.5,1.35*hs/as*1.15)), lambdaAway:Math.max(0.4,Math.min(3.5,1.35*as/hs)) };
 }
 
 // Populate dropdowns
 const homeSelect = document.getElementById('homeTeam');
 const awaySelect = document.getElementById('awayTeam');
-Object.keys(TEAMS).sort().forEach(team => {
-  homeSelect.innerHTML += `<option value="${team}">${TEAMS[team].flag} ${team}</option>`;
-  awaySelect.innerHTML += `<option value="${team}">${TEAMS[team].flag} ${team}</option>`;
+Object.keys(TEAMS).sort().forEach(t => {
+  const o = `<option value="${t}">${TEAMS[t].flag} ${t}</option>`;
+  homeSelect.innerHTML += o; awaySelect.innerHTML += o;
 });
-homeSelect.value = "Brazil";
-awaySelect.value = "Argentina";
+homeSelect.value = "Brazil"; awaySelect.value = "Argentina";
 
-function pct(v) { return (v * 100).toFixed(1) + '%'; }
+function pct(v) { return (v*100).toFixed(1)+'%'; }
 
-function runPrediction() {
-  const home = homeSelect.value;
-  const away = awaySelect.value;
-  if (!home || !away || home === away) {
-    alert('Please select two different teams.');
-    return;
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['predict','ev'][i]===tab));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+}
+
+function renderResult(home, away, hw, d, aw, lh, la, topScore, upsetAlert, injuryNotes) {
+  const hd=TEAMS[home]||{flag:'🏴',rank:'?'}, ad=TEAMS[away]||{flag:'🏴',rank:'?'};
+  document.getElementById('homeFlag').textContent=hd.flag;
+  document.getElementById('homeName').textContent=home;
+  document.getElementById('homeRankLabel').textContent=`FIFA #${hd.rank}`;
+  document.getElementById('awayFlag').textContent=ad.flag;
+  document.getElementById('awayName').textContent=away;
+  document.getElementById('awayRankLabel').textContent=`FIFA #${ad.rank}`;
+  document.getElementById('homeWinLabel').textContent=`${home} win`;
+  document.getElementById('awayWinLabel').textContent=`${away} win`;
+  document.getElementById('homeWinPct').textContent=pct(hw);
+  document.getElementById('drawPct').textContent=pct(d);
+  document.getElementById('awayWinPct').textContent=pct(aw);
+  document.getElementById('barHome').style.width=pct(hw);
+  document.getElementById('barDraw').style.width=pct(d);
+  document.getElementById('barAway').style.width=pct(aw);
+  document.getElementById('barHomeLabel').textContent=`${home} win`;
+  document.getElementById('barAwayLabel').textContent=`${away} win`;
+  document.getElementById('xgHome').textContent=lh.toFixed(2);
+  document.getElementById('xgAway').textContent=la.toFixed(2);
+  document.getElementById('topScore').textContent=topScore?`${topScore.h}-${topScore.a} (${(topScore.p*100).toFixed(1)}%)`:'—';
+  const max=Math.max(hw,d,aw);
+  document.getElementById('winnerLine').innerHTML=hw===max?`<b>${home}</b> most likely to win`:aw===max?`<b>${away}</b> most likely to win`:`<b>Draw</b> most likely`;
+  document.getElementById('upsetBadge').className=upsetAlert?'upset-badge visible':'upset-badge';
+  const inj=document.getElementById('injuryNotes'); inj.innerHTML='';
+  (injuryNotes||[]).forEach(n=>inj.innerHTML+=`<div class="injury-note">${n}</div>`);
+  document.getElementById('resultCard').className=upsetAlert?'result-card visible upset':'result-card visible';
+}
+
+async function runPrediction() {
+  const home=homeSelect.value, away=awaySelect.value;
+  if(!home||!away||home===away){alert('Select two different teams.');return;}
+  const hd=TEAMS[home], ad=TEAMS[away];
+  const btn=document.getElementById('predictBtn');
+  btn.disabled=true; btn.textContent='Predicting...';
+  document.getElementById('resultCard').className='result-card';
+
+  try {
+    const res=await fetch('http://localhost:8000/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({home_team:home,away_team:away,home_rank:hd.rank,away_rank:ad.rank})});
+    if(!res.ok) throw new Error();
+    const data=await res.json();
+    const ts=data.top_scorelines?.[0]?{h:data.top_scorelines[0].home_goals,a:data.top_scorelines[0].away_goals,p:data.top_scorelines[0].prob}:null;
+    document.getElementById('sourceLabel').textContent='🟢 Live — trained Poisson model';
+    renderResult(home,away,data.home_win,data.draw,data.away_win,data.lambda_home,data.lambda_away,ts,data.upset_alert,data.injury_notes||[]);
+  } catch {
+    const {lambdaHome,lambdaAway}=getLambdas(hd.rank,ad.rank);
+    const r=predictPoisson(lambdaHome,lambdaAway);
+    const rd=ad.rank-hd.rank, imp=1/(1+Math.pow(10,-rd/200));
+    const upset=Math.max(r.homeWin-imp*0.75,r.awayWin-(1-imp)*0.75)>0.12;
+    document.getElementById('sourceLabel').textContent='🟡 Offline estimate — start backend for live model';
+    renderResult(home,away,r.homeWin,r.draw,r.awayWin,lambdaHome,lambdaAway,r.topScore,upset,[]);
   }
+  btn.disabled=false; btn.textContent='Predict Match';
+}
 
-  const homeData = TEAMS[home];
-  const awayData = TEAMS[away];
-  const { lambdaHome, lambdaAway } = getLambdas(homeData.rank, awayData.rank);
-  const result = predictPoisson(lambdaHome, lambdaAway);
-
-  // Upset detection: underdog wins by more than 15% over implied
-  const rankDiff = awayData.rank - homeData.rank;
-  const impliedHome = 1 / (1 + Math.pow(10, -rankDiff / 200));
-  const upsetMag = Math.max(
-    result.homeWin - impliedHome * 0.75,
-    result.awayWin - (1 - impliedHome) * 0.75
-  );
-  const isUpset = upsetMag > 0.12;
-
-  // Update UI
-  document.getElementById('homeFlag').textContent = homeData.flag;
-  document.getElementById('homeName').textContent = home;
-  document.getElementById('homeRankLabel').textContent = `FIFA #${homeData.rank}`;
-  document.getElementById('awayFlag').textContent = awayData.flag;
-  document.getElementById('awayName').textContent = away;
-  document.getElementById('awayRankLabel').textContent = `FIFA #${awayData.rank}`;
-
-  document.getElementById('homeWinLabel').textContent = `${home} win`;
-  document.getElementById('awayWinLabel').textContent = `${away} win`;
-  document.getElementById('homeWinPct').textContent = pct(result.homeWin);
-  document.getElementById('drawPct').textContent = pct(result.draw);
-  document.getElementById('awayWinPct').textContent = pct(result.awayWin);
-
-  document.getElementById('barHome').style.width = pct(result.homeWin);
-  document.getElementById('barDraw').style.width = pct(result.draw);
-  document.getElementById('barAway').style.width = pct(result.awayWin);
-  document.getElementById('barHomeLabel').textContent = `${home} win`;
-  document.getElementById('barAwayLabel').textContent = `${away} win`;
-
-  document.getElementById('xgHome').textContent = lambdaHome.toFixed(2);
-  document.getElementById('xgAway').textContent = lambdaAway.toFixed(2);
-  document.getElementById('topScore').textContent =
-    `${result.topScore.h}–${result.topScore.a} (${(result.topScore.p * 100).toFixed(1)}%)`;
-
-  // Winner line
-  const maxProb = Math.max(result.homeWin, result.draw, result.awayWin);
-  let winnerText = '';
-  if (result.homeWin === maxProb) winnerText = `<b>${home}</b> most likely to win`;
-  else if (result.awayWin === maxProb) winnerText = `<b>${away}</b> most likely to win`;
-  else winnerText = `<b>Draw</b> is the most likely outcome`;
-  document.getElementById('winnerLine').innerHTML = winnerText;
-
-  const upsetBadge = document.getElementById('upsetBadge');
-  const resultCard = document.getElementById('resultCard');
-  upsetBadge.className = isUpset ? 'upset-badge visible' : 'upset-badge';
-  resultCard.className = isUpset ? 'result-card visible upset' : 'result-card visible';
+async function loadEV() {
+  const el=document.getElementById('evContent');
+  el.innerHTML='<div class="loading-text">⚽ Fetching live odds + running model...</div>';
+  try {
+    const res=await fetch('http://localhost:8000/ev');
+    if(!res.ok) throw new Error();
+    const data=await res.json();
+    if(data.error){el.innerHTML=`<div class="ev-empty">API error: ${data.error}</div>`;return;}
+    if(!data.opportunities||data.opportunities.length===0){
+      el.innerHTML='<div class="ev-empty">No positive EV opportunities right now.<br><span style="font-size:0.8rem;color:#333">Check back closer to match time when odds sharpen.</span></div>';
+      return;
+    }
+    let html='';
+    data.opportunities.forEach(match => {
+      const time=new Date(match.commence_time).toLocaleString();
+      html+=`<div class="ev-match">
+        <div class="ev-match-title">${TEAMS[match.home_team]?.flag||'🏴'} ${match.home_team} vs ${match.away_team} ${TEAMS[match.away_team]?.flag||'🏴'}</div>
+        <div class="ev-match-time">${time}</div>`;
+      match.bets.forEach(bet => {
+        const evPct=(bet.ev*100).toFixed(1);
+        const kellyPct=(bet.kelly_pct*100).toFixed(1);
+        html+=`<div class="ev-bet">
+          <div class="ev-bet-left">
+            <div class="outcome">${bet.outcome}</div>
+            <div class="probs">Model: ${(bet.model_prob*100).toFixed(1)}% · Implied: ${(bet.implied_prob*100).toFixed(1)}%</div>
+          </div>
+          <div class="ev-bet-right">
+            <div class="ev-value">+${evPct}% EV</div>
+            <div class="ev-odds">${bet.odds}x odds</div>
+            <div class="ev-kelly">Kelly: ${kellyPct}% of bankroll</div>
+          </div>
+        </div>`;
+      });
+      html+='</div>';
+    });
+    el.innerHTML=html;
+  } catch {
+    el.innerHTML='<div class="ev-empty">Backend offline — start uvicorn to load live EV data.</div>';
+  }
 }
 </script>
 </body>
